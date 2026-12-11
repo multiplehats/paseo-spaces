@@ -61,9 +61,11 @@ sections.
 - Once loaded, Spaces refresh every 15 seconds and whenever the app comes back to the
   foreground. A refresh that fails keeps the Spaces as they were and shows nothing.
 - A change that cannot be saved shows why in the popover.
-- On desktop and web the popover closes as soon as anything outside it takes focus, such as
-  Paseo's command center or one of its menus opened with a shortcut. It never takes focus back:
-  Paseo's overlays do, and two parts of the app each taking focus back would never finish.
+- Except on compact layouts, the popover closes as soon as anything outside it takes focus,
+  such as Paseo's command center or one of its menus opened with a shortcut. While open it
+  does not take focus back: Paseo's overlays do, and two parts of the app each taking focus
+  back would never finish. Closing still returns focus to where it was before the popover
+  opened; an open Paseo overlay then takes it again.
 
 ## Keyboard (desktop app on macOS)
 

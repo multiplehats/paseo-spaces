@@ -1,13 +1,11 @@
 /**
- * The switcher's menu is a react-native-web Modal, and a Modal takes focus back whenever it
- * lands outside. Paseo's own overlays (the command center, menus, dialogs) do the same a
- * microtask later. With one of those open as well, each answers the other, the microtask queue
- * never empties, and the app stops responding until it is reloaded. So the menu gives way:
- * once focus goes to anything outside it, the menu can no longer be focused, and it closes.
- *
- * `panel` is any element inside the open menu. Returns what to call when the menu closes.
+ * The menu is a react-native-web Modal, which takes focus back whenever it lands outside.
+ * Paseo's own overlays (command center, menus, dialogs) do the same a microtask later, so with
+ * both open each answers the other and the app never responds again. The menu gives way
+ * instead: once focus goes to anything outside it, it cannot be focused, and it closes.
+ * `panel` is any element inside the open menu; the result is for when the menu closes.
  */
-export function giveWayOnFocus(panel: Element | null | undefined, close: () => void): () => void {
+export function giveWayOnFocus(panel: Element | null, close: () => void): () => void {
   const doc = panel?.ownerDocument;
   const view = doc?.defaultView;
   if (!panel || !doc || !view) return () => {};
@@ -18,10 +16,9 @@ export function giveWayOnFocus(panel: Element | null | undefined, close: () => v
   // The last close left it inert.
   root.removeAttribute("inert");
   const onFocus = (event: Event) => {
-    const target = event.target as Partial<Node> | null;
-    // The window itself gets focus events too.
-    if (typeof target?.nodeType !== "number" || target === doc) return;
-    if (root.contains(target as Node)) return;
+    const target = event.target as Node | null;
+    // Only an element takes focus from the menu: the window reports its own focus here too.
+    if (target?.nodeType !== 1 || root.contains(target)) return;
     // Nothing inert can be focused, so the Modal's attempt to take focus back does nothing.
     root.setAttribute("inert", "");
     close();
