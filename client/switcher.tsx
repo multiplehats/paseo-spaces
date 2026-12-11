@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { removalTarget, type Space } from "../shared/layout";
+import { giveWayOnFocus } from "./focus";
 import type { SwitcherControl } from "./keys";
 import type { Store } from "./store";
 
@@ -92,6 +93,7 @@ export function createSwitcher(store: Store, { keyboard, shortcut }: SwitcherOpt
       void store.setHosts(online ? online.split("\n") : []);
     }, [online]);
     const anchor = useRef<View>(null);
+    const panel = useRef<View>(null);
     const [place, setPlace] = useState<{ top: number; left: number; width: number } | null>(null);
     const show = useCallback(() => {
       if (device.compact) return openPopover(Sheet);
@@ -102,6 +104,11 @@ export function createSwitcher(store: Store, { keyboard, shortcut }: SwitcherOpt
     const hide = useCallback(() => setPlace(null), []);
     const shown = place !== null;
     useEffect(() => (shown ? holdEscape() : undefined), [shown]);
+    // On the web a View's ref is its element.
+    useEffect(
+      () => (shown ? giveWayOnFocus(panel.current as unknown as Element | null, hide) : undefined),
+      [shown, hide],
+    );
     useEffect(() => {
       open = show;
       return () => {
@@ -131,6 +138,7 @@ export function createSwitcher(store: Store, { keyboard, shortcut }: SwitcherOpt
           <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={hide} />
           {place ? (
             <View
+              ref={panel}
               style={{
                 position: "absolute",
                 ...place,
